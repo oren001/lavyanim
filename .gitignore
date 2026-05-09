@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.wrangler
+.dev.vars
+.env*.local
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo

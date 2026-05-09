@@ -1,0 +1,28 @@
+{
+  "name": "mastulon-chat",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/write-build-json.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "pages:dev": "wrangler pages dev out --kv MASTULON_KV --compatibility-date=2024-11-01",
+    "pages:deploy": "wrangler pages deploy out --project-name=mastulon-chat --branch=main"
+  },
+  "dependencies": {
+    "next": "15.1.6",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260509.1",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/node": "22.10.7",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "tailwindcss": "^4.3.0",
+    "typescript": "5.7.3",
+    "wrangler": "3.114.1"
+  }
+}

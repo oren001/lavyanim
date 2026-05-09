@@ -1,0 +1,52 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Verify build.json
+        run: |
+          test -f out/build.json
+          cat out/build.json
+          grep -q "${{ github.sha }}" out/build.json
+      - name: Deploy to Cloudflare Pages
+        run: npx wrangler pages deploy out --project-name=mastulon-chat --branch=main --commit-hash=${{ github.sha }}
+      - name: Smoke test - wait for SHA propagation
+        run: |
+          set -e
+          target="${{ github.sha }}"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            sleep 10
+            actual=$(curl -fsSL "https://mastulon-chat.pages.dev/build.json" | sed -E 's/.*"sha":"([^"]+)".*/\1/' || true)
+            echo "attempt $i: live sha=$actual expected=$target"
+            if [ "$actual" = "$target" ]; then
+              echo "✅ live build matches commit"
+              exit 0
+            fi
+          done
+          echo "❌ live build never propagated after 2 minutes"
+          exit 1
