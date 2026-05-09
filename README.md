@@ -4,6 +4,30 @@ Private Hebrew RTL group chat for the 7-friend "satellites" group. Static Next.j
 
 See `SPEC.md` for the full product + technical spec. This README covers operator setup.
 
+## One-shot setup
+
+After cloning, run:
+
+```bash
+npm install
+gh auth login                              # one-time
+export CLOUDFLARE_API_TOKEN=...            # Pages:Edit + Account Settings:Read
+export LEONARDO_API_KEY=...                # optional: image generation
+./scripts/bootstrap.sh
+git commit -am "wrangler: set KV id" && git push
+gh workflow run deploy.yml --ref main
+```
+
+The bootstrap script creates the Cloudflare Pages project, the KV namespace
+(filling its id into `wrangler.toml`), sets the `LEONARDO_API_KEY` Pages
+secret, and sets the `CLOUDFLARE_*` GitHub Actions secrets. It is idempotent.
+
+After the first successful deploy, provision the VAPID keypair (one-time):
+
+```bash
+curl -X POST https://mastulon-chat.pages.dev/api/admin/init-vapid
+```
+
 ## Local dev
 
 ```bash
